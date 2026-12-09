@@ -1,8 +1,8 @@
 # Project State
 
-**Last updated:** 2026-12-01
-**Current stage:** All 9 steps complete (v1.0.0 release). Full-stack encrypted file sharing system, 36/36 passing pytest security/functional tests, production frontend build, STRIDE threat model, project report, slides outline, and LAN HTTPS demo script complete.
-**Latest version:** v1.0.0
+**Last updated:** 2026-12-09
+**Current stage:** v1.1.0 release — rebranded to **NUSTDrive** with a tinted-glass, rounded UI redesign, uniform animated buttons, UX fixes, 36/36 passing pytest tests, 24/24 live HTTPS E2E checks, and visual verification.
+**Latest version:** v1.1.0
 
 ## Checklist
 - [x] Requirements clarified with user
@@ -16,6 +16,7 @@
 - [x] Step 7: Audit log and admin
 - [x] Step 8: Frontend UI
 - [x] Step 9: Security testing and docs
+- [x] v1.1.0: NUSTDrive rebrand & tinted-glass UI refresh
 
 ## Next action
 Fill in Student, Course, and Instructor `[TBD]` placeholders in `README.md`, `docs/THREAT_MODEL.md`, `docs/REPORT.md`, and `docs/SLIDES.md` before final submission, then rehearse using `docs/DEMO_SCRIPT.md`.

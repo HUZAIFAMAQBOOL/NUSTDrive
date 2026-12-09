@@ -1,10 +1,10 @@
-# Threat Model — Secure File Sharing System
+# Threat Model — NUSTDrive (Secure File Sharing System)
 
 > Information Security Semester Project | Student: **[TBD]** | Course: **[TBD]** | Instructor: **[TBD]**
 
 ## 1. System Overview & Trust Boundaries
 
-The Secure File Sharing System is a locally hosted web application accessible over `localhost` and a **same Wi-Fi / LAN** network via local HTTPS.
+NUSTDrive is a locally hosted web application accessible over `localhost` and a **same Wi-Fi / LAN** network via local HTTPS.
 
 ```mermaid
 flowchart LR

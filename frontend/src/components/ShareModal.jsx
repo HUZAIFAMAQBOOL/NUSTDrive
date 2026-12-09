@@ -35,6 +35,14 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file.id]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   const sharedIds = new Set(shares.map((s) => s.user_id));
   const availableUsers = candidates.filter((u) => !sharedIds.has(u.id));
 
@@ -84,11 +92,21 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="share-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
+    >
+      <div className="glass-strong animate-modal w-full max-w-lg rounded-3xl p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-white">Share Encrypted File</h2>
+            <h2 id="share-modal-title" className="text-lg font-semibold text-white">
+              Share Encrypted File
+            </h2>
             <p className="mt-0.5 truncate text-sm text-slate-400" title={file.original_filename}>
               {file.original_filename}
             </p>
@@ -96,9 +114,19 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+            aria-label="Close"
+            className="btn btn-icon shrink-0"
           >
-            Close
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
@@ -107,15 +135,15 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
         </div>
 
         <form onSubmit={handleShare} className="mt-2 space-y-3">
-          <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
             Grant access to a User or Viewer
           </label>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2.5">
             {availableUsers.length > 0 ? (
               <select
                 value={recipientInput}
                 onChange={(e) => setRecipientInput(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="input !h-10 flex-1"
               >
                 <option value="">Select a user...</option>
                 {availableUsers.map((u) => (
@@ -130,18 +158,18 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
                 value={recipientInput}
                 onChange={(e) => setRecipientInput(e.target.value)}
                 placeholder="Enter username or email"
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="input !h-10 flex-1"
               />
             )}
             <button
               type="submit"
               disabled={busy || !recipientInput.trim()}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              className="btn btn-primary"
             >
               Share
             </button>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs leading-relaxed text-slate-400">
             Your session unwraps the file&apos;s AES-256 key and re-wraps it with the recipient&apos;s
             RSA-2048 public key. Admin accounts cannot receive file keys.
           </p>
@@ -154,27 +182,30 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
           {loading ? (
             <p className="mt-3 text-sm text-slate-400">Loading recipients...</p>
           ) : shares.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm text-slate-400">
+            <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-slate-400">
               Not shared with anyone yet.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60">
+            <ul className="mt-3 divide-y divide-white/8 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
               {shares.map((s) => (
-                <li key={s.user_id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <li
+                  key={s.user_id}
+                  className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/[0.04]"
+                >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="truncate text-sm font-medium text-white">{s.username}</span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
+                      <span className="badge border-white/15 bg-white/8 text-slate-200">
                         {s.role}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500">Shared {formatDate(s.shared_at)}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">Shared {formatDate(s.shared_at)}</p>
                   </div>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => handleRevoke(s)}
-                    className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                    className="btn btn-sm btn-danger"
                   >
                     Revoke
                   </button>

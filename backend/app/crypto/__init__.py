@@ -1,4 +1,4 @@
-"""Public cryptographic API for the Secure File Sharing System."""
+"""Public cryptographic API for NUSTDrive."""
 
 from app.crypto.asymmetric import (
     RSA_KEY_SIZE,

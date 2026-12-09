@@ -57,7 +57,7 @@ def generate_self_signed_cert(out_dir: Path, extra_ips: list[str], days: int = 3
 
     subject = issuer = x509.Name(
         [
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Secure File Sharing System (Local Dev)"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "NUSTDrive (Local Dev)"),
             x509.NameAttribute(NameOID.COMMON_NAME, "localhost"),
         ]
     )

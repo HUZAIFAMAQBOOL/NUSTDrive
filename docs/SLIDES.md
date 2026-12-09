@@ -1,11 +1,11 @@
-# Presentation Slides — Secure File Sharing System
+# Presentation Slides — NUSTDrive (Secure File Sharing System)
 
 > Student: **[TBD]** | Course: **[TBD]** | Instructor: **[TBD]**
 
 ---
 
 ## Slide 1: Title
-**Secure File Sharing System**
+**NUSTDrive**
 *End-to-End Cryptographic Access Control, RBAC & Tamper-Evident Auditing*
 * Information Security Semester Project (Project #1)
 * Student: `[TBD]` | Course: `[TBD]` | Instructor: `[TBD]`

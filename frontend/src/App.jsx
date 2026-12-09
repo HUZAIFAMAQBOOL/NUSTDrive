@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { authApi } from "./api/client";
+import Logo from "./components/Logo";
 import Navbar from "./components/Navbar";
 import AdminDashboard from "./pages/AdminDashboard";
 import AuthPage from "./pages/AuthPage";
@@ -45,8 +46,17 @@ export default function App() {
 
   if (checkingSession) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="text-sm text-slate-400">Checking secure session...</p>
+      <main className="min-h-screen flex items-center justify-center px-4">
+        <div className="glass animate-in flex flex-col items-center gap-4 px-8 py-7 text-center">
+          <Logo size="sm" />
+          <div className="flex items-center gap-2.5 text-sm text-slate-300">
+            <span
+              className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+              aria-hidden="true"
+            />
+            <span>Checking secure session...</span>
+          </div>
+        </div>
       </main>
     );
   }
@@ -65,13 +75,15 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen text-slate-100">
       <Navbar user={user} onLogout={handleLogout} loggingOut={loggingOut} />
-      {user.role === "admin" ? (
-        <AdminDashboard user={user} onSessionExpired={handleSessionExpired} />
-      ) : (
-        <FilesDashboard user={user} onSessionExpired={handleSessionExpired} />
-      )}
+      <div className="animate-in">
+        {user.role === "admin" ? (
+          <AdminDashboard user={user} onSessionExpired={handleSessionExpired} />
+        ) : (
+          <FilesDashboard user={user} onSessionExpired={handleSessionExpired} />
+        )}
+      </div>
     </div>
   );
 }

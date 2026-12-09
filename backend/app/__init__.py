@@ -1,1 +1,1 @@
-"""Secure File Sharing System backend package."""
+"""NUSTDrive backend package."""

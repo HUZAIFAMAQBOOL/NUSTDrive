@@ -1,8 +1,8 @@
-# Secure File Sharing System — Semester Project Report
+# NUSTDrive (Secure File Sharing System) — Semester Project Report
 
 | Field | Value |
 |---|---|
-| **Project Title** | Secure File Sharing System (Project #1) |
+| **Project Title** | NUSTDrive — Secure File Sharing System (Project #1) |
 | **Student** | **[TBD]** |
 | **Course** | **[TBD]** |
 | **Instructor** | **[TBD]** |
@@ -13,7 +13,7 @@
 
 ## 1. Abstract
 
-This project implements a full-stack **Secure File Sharing System** designed to demonstrate applied Information Security principles—specifically hybrid encryption (**AES-256-GCM** + **RSA-2048 OAEP**), digital signatures (**RSA-2048 PSS**), password-based key derivation (**scrypt**), memory-hard password hashing (**Argon2id**), **Role-Based Access Control (RBAC)**, session and CSRF defense, rate limiting, and **tamper-evident hash-chained audit logging**. Built using 100% free and open-source technologies (FastAPI, SQLite, SQLAlchemy, Python `cryptography`, React, Vite, and Tailwind CSS), the application runs locally and supports multi-device collaboration over a shared Wi-Fi/LAN via local HTTPS.
+This project implements **NUSTDrive**, a full-stack secure file sharing system designed to demonstrate applied Information Security principles—specifically hybrid encryption (**AES-256-GCM** + **RSA-2048 OAEP**), digital signatures (**RSA-2048 PSS**), password-based key derivation (**scrypt**), memory-hard password hashing (**Argon2id**), **Role-Based Access Control (RBAC)**, session and CSRF defense, rate limiting, and **tamper-evident hash-chained audit logging**. Built using 100% free and open-source technologies (FastAPI, SQLite, SQLAlchemy, Python `cryptography`, React, Vite, and Tailwind CSS), the application runs locally and supports multi-device collaboration over a shared Wi-Fi/LAN via local HTTPS.
 
 ---
 
@@ -139,4 +139,4 @@ All **36 automated backend tests** pass, the React/Tailwind frontend builds clea
 
 ## 8. Conclusion
 
-The Secure File Sharing System satisfies every functional and security goal of the semester assignment. By layering modern authenticated encryption, asymmetric key wrapping, digital signatures, strict RBAC, web attack defenses, and hash-chained auditing—and validating each layer with automated security tests and a full STRIDE threat model (`docs/THREAT_MODEL.md`)—the system demonstrates practical, verifiable security engineering from end to end.
+NUSTDrive satisfies every functional and security goal of the semester assignment. By layering modern authenticated encryption, asymmetric key wrapping, digital signatures, strict RBAC, web attack defenses, and hash-chained auditing—and validating each layer with automated security tests and a full STRIDE threat model (`docs/THREAT_MODEL.md`)—the system demonstrates practical, verifiable security engineering from end to end.

@@ -7,7 +7,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    app_name: str = "Secure File Sharing System"
+    app_name: str = "NUSTDrive"
     app_version: str = "0.1.0"
     app_env: str = "development"
     app_host: str = "127.0.0.1"

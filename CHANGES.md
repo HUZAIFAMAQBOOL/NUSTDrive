@@ -2,6 +2,17 @@
 
 Newest first. Every version has a matching git tag (`vX.Y.Z`). To go back: `git checkout vX.Y.Z` (view only) or `git revert <commit>` (undo a change).
 
+## v1.1.0 - 2026-12-09
+- Rebranded application to **NUSTDrive** across the frontend (`index.html`, `Logo.jsx`, `Navbar.jsx`, `AuthPage.jsx`, `package.json`), backend (`config.py`, `test_health.py`, docstrings), certificate helper (`scripts/generate_cert.py`), and project docs (`README.md`, `docs/*`).
+- Redesigned the entire frontend UI in `frontend/src/index.css` with a rounded, tinted-glass (glassmorphism) aesthetic over layered ambient gradients, Inter typography, uniform proportional buttons (`.btn`, `.btn-sm`, `.btn-lg`, `.btn-icon`) with lift + shine-sweep hover animations, segmented glass tabs, pill badges, and reduced-motion support.
+- Applied UX and reliability fixes:
+  - Delayed `URL.revokeObjectURL(url)` in `frontend/src/api/client.js` (`downloadFile`) by 1 s to prevent premature download cancellation in Firefox/Safari.
+  - Added Escape-key dismissal, backdrop-click close, and ARIA dialog attributes (`role="dialog"`, `aria-modal="true"`) to `ShareModal.jsx`.
+  - Fixed `FilesDashboard.jsx` Refresh handler (`onClick={() => loadFiles()}`) and mobile navbar overlap at 390 px width in `Navbar.jsx`.
+- Verified with **36/36 passing pytest tests**, clean `vite build`, **24/24 passing live HTTPS E2E checks** through Vite's `/api` proxy, and headless Chrome visual checks (`backdrop-filter`, uniform 100×36 px row buttons, hover transform animation, Escape modal close, 0 page errors).
+- Files touched: `frontend/index.html`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/index.css`, `frontend/src/App.jsx`, `frontend/src/api/client.js`, `frontend/src/components/Logo.jsx`, `frontend/src/components/Navbar.jsx`, `frontend/src/components/ToastBanner.jsx`, `frontend/src/components/ShareModal.jsx`, `frontend/src/pages/AuthPage.jsx`, `frontend/src/pages/FilesDashboard.jsx`, `frontend/src/pages/AdminDashboard.jsx`, `backend/app/config.py`, `backend/app/__init__.py`, `backend/app/crypto/__init__.py`, `backend/tests/test_health.py`, `scripts/generate_cert.py`, `README.md`, `docs/REPORT.md`, `docs/SLIDES.md`, `docs/THREAT_MODEL.md`, `docs/DEMO_SCRIPT.md`, `PROJECT_STATE.md`, `CHANGES.md`.
+- Revert: `git checkout v1.0.0`
+
 ## v1.0.0 - 2026-12-01
 - Completed Step 9 (Security testing and docs) — all 9 implementation plan milestones finished!
 - Added `backend/tests/test_security.py` testing SQL injection resistance, path traversal blocking, forged/`alg=none` JWT rejection, security headers, secret non-disclosure, and cross-tenant IDOR isolation; all **36/36 pytest tests pass**.

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { authApi } from "../api/client";
+import Logo from "../components/Logo";
 import ToastBanner from "../components/ToastBanner";
 
 export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialNotice }) {
@@ -58,42 +59,37 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
 
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300">
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Secure File Sharing System
+      <div className="w-full max-w-md animate-in">
+        <div className="mb-7 flex flex-col items-center text-center">
+          <Logo size="lg" showText={false} />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">
+            Welcome to{" "}
+            <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent">
+              NUSTDrive
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1.5 text-sm text-slate-400">
             Encrypted file vault with RBAC and tamper-evident audit logging
           </p>
         </div>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl">
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+        <section className="glass rounded-3xl p-7 sm:p-8">
+          <div className="seg mb-6 !grid w-full" role="tablist" aria-label="Authentication mode">
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === "login"}
               onClick={() => switchMode("login")}
-              className={`rounded-lg py-2 text-sm font-medium transition ${
-                mode === "login"
-                  ? "bg-indigo-600 text-white shadow"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
+              className="seg-btn"
             >
               Sign In
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === "register"}
               onClick={() => switchMode("register")}
-              className={`rounded-lg py-2 text-sm font-medium transition ${
-                mode === "register"
-                  ? "bg-indigo-600 text-white shadow"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
+              className="seg-btn"
             >
               Register
             </button>
@@ -103,7 +99,7 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
                 {mode === "login" ? "Username or Email" : "Username"}
               </label>
               <input
@@ -113,13 +109,13 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={mode === "login" ? "alice or alice@local.test" : "alice (3-32 chars)"}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="input w-full"
               />
             </div>
 
             {mode === "register" && (
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Email
                 </label>
                 <input
@@ -129,13 +125,13 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alice@local.test"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                  className="input w-full"
                 />
               </div>
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
                 Password
               </label>
               <input
@@ -145,13 +141,13 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === "register" ? "Min 8 chars, letters + digits" : "••••••••"}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="input w-full"
               />
             </div>
 
             {mode === "register" && (
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Confirm Password
                 </label>
                 <input
@@ -161,13 +157,13 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                  className="input w-full"
                 />
               </div>
             )}
 
             {mode === "register" && (
-              <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              <p className="glass-tint-amber rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-amber-100">
                 Your RSA-2048 private key is encrypted using your password (scrypt). There is{" "}
                 <strong>no password recovery</strong> in this MVP—forgetting your password makes your
                 encrypted files unrecoverable.
@@ -177,20 +173,28 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              className="btn btn-primary btn-lg btn-block mt-2"
             >
-              {busy
-                ? mode === "login"
-                  ? "Unlocking Vault..."
-                  : "Generating RSA-2048 Keys..."
-                : mode === "login"
-                ? "Sign In & Unlock Session"
-                : "Create Secure Account"}
+              {busy && (
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                  aria-hidden="true"
+                />
+              )}
+              <span>
+                {busy
+                  ? mode === "login"
+                    ? "Unlocking Vault..."
+                    : "Generating RSA-2048 Keys..."
+                  : mode === "login"
+                  ? "Sign In & Unlock Session"
+                  : "Create Secure Account"}
+              </span>
             </button>
           </form>
         </section>
 
-        <p className="mt-5 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-slate-400/80">
           AES-256-GCM • RSA-2048 OAEP/PSS • Argon2id • scrypt • Hash-Chained Audit Log
         </p>
       </div>

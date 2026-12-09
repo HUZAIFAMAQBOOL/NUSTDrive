@@ -1,4 +1,4 @@
-# Live Demo Script (Localhost & Same Wi-Fi / LAN)
+# NUSTDrive — Live Demo Script (Localhost & Same Wi-Fi / LAN)
 
 This runbook walks through a **7-minute live demonstration** covering encryption at rest, multi-PC LAN HTTPS file sharing, RBAC, revocation, account lockout, and tamper detection.
 

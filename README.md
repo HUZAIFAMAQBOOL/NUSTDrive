@@ -1,4 +1,4 @@
-# Secure File Sharing System
+# NUSTDrive — Secure File Sharing System
 
 > Information Security semester project. Student: **[TBD]** | Course: **[TBD]** | Instructor: **[TBD]**
 

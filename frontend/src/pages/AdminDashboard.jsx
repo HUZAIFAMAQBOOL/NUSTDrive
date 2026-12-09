@@ -19,15 +19,15 @@ const EVENT_TYPES = [
 ];
 
 const EVENT_BADGE = {
-  integrity_failure: "bg-rose-500/20 text-rose-300 border-rose-500/40",
-  failed_login: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-  revoke: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-  delete: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  admin_action: "bg-purple-500/20 text-purple-300 border-purple-500/40",
-  login: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  upload: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-  download: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-  share: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  integrity_failure: "bg-rose-500/20 text-rose-200 border-rose-500/40",
+  failed_login: "bg-amber-500/20 text-amber-200 border-amber-500/40",
+  revoke: "bg-amber-500/20 text-amber-200 border-amber-500/40",
+  delete: "bg-rose-500/15 text-rose-200 border-rose-500/35",
+  admin_action: "bg-purple-500/20 text-purple-200 border-purple-500/40",
+  login: "bg-emerald-500/15 text-emerald-200 border-emerald-500/35",
+  upload: "bg-indigo-500/15 text-indigo-200 border-indigo-500/35",
+  download: "bg-cyan-500/15 text-cyan-200 border-cyan-500/35",
+  share: "bg-sky-500/15 text-sky-200 border-sky-500/35",
 };
 
 export default function AdminDashboard({ user, onSessionExpired }) {
@@ -153,7 +153,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <section className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
+      <section className="glass-tint-amber mb-6 rounded-2xl p-4 text-sm text-amber-100">
         <strong>Admin Least-Privilege Boundary:</strong> Admins manage user roles, lockouts, and
         hash-chained audit logs. Admins cannot upload, receive, or decrypt user file contents.
       </section>
@@ -161,26 +161,22 @@ export default function AdminDashboard({ user, onSessionExpired }) {
       <ToastBanner notice={notice} onDismiss={() => setNotice(null)} />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+        <div className="seg" role="tablist" aria-label="Admin sections">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "users"}
             onClick={() => setActiveTab("users")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
-              activeTab === "users"
-                ? "bg-indigo-600 text-white"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
+            className="seg-btn"
           >
             User Management
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "audit"}
             onClick={() => setActiveTab("audit")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
-              activeTab === "audit"
-                ? "bg-indigo-600 text-white"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
+            className="seg-btn"
           >
             Hash-Chained Audit Log
           </button>
@@ -189,29 +185,50 @@ export default function AdminDashboard({ user, onSessionExpired }) {
         <button
           type="button"
           onClick={() => (activeTab === "users" ? loadUsers() : loadLogs())}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
+          disabled={loading}
+          className="btn btn-ghost btn-sm"
         >
-          Refresh
+          <svg
+            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          <span>Refresh</span>
         </button>
       </div>
 
       {activeTab === "users" ? (
-        <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
+        <section className="glass overflow-hidden">
           {loading ? (
-            <p className="p-8 text-center text-sm text-slate-400">Loading users...</p>
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+              <span
+                className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+                aria-hidden="true"
+              />
+              <p className="text-sm text-slate-300">Loading users...</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400">
+              <table className="table-glass text-sm">
+                <thead>
                   <tr>
-                    <th className="px-5 py-3">User</th>
-                    <th className="px-5 py-3">Role</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Lockout / Fails</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
+                    <th className="px-5 py-3.5">User</th>
+                    <th className="px-5 py-3.5">Role</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5">Lockout / Fails</th>
+                    <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody>
                   {users.map((u) => {
                     const isSelf = u.id === user.id;
                     const isBusy = busyId === u.id;
@@ -219,8 +236,8 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                       u.locked_until && new Date(u.locked_until).getTime() > Date.now();
 
                     return (
-                      <tr key={u.id} className="hover:bg-slate-800/30">
-                        <td className="px-5 py-3.5">
+                      <tr key={u.id}>
+                        <td className="px-5 py-4">
                           <div className="font-medium text-white">
                             {u.username}{" "}
                             {isSelf && (
@@ -229,46 +246,46 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                           </div>
                           <div className="text-xs text-slate-400">{u.email}</div>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-5 py-4">
                           <select
                             disabled={isSelf || isBusy}
                             value={u.role}
                             onChange={(e) => handleRoleChange(u, e.target.value)}
-                            className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-50"
+                            className="input !h-9 w-auto text-xs font-medium"
                           >
                             <option value="admin">admin</option>
                             <option value="user">user</option>
                             <option value="viewer">viewer</option>
                           </select>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-5 py-4">
                           <span
-                            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                            className={`badge ${
                               u.is_active
-                                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                                : "border-rose-500/30 bg-rose-500/15 text-rose-300"
+                                ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-200"
+                                : "border-rose-500/35 bg-rose-500/15 text-rose-200"
                             }`}
                           >
                             {u.is_active ? "Active" : "Disabled"}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-slate-300">
+                        <td className="px-5 py-4 text-xs text-slate-300">
                           {isLocked ? (
-                            <span className="text-rose-300 font-medium">
+                            <span className="font-medium text-rose-300">
                               Locked until {formatDate(u.locked_until)}
                             </span>
                           ) : (
                             <span>{u.failed_login_attempts} failed attempts</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-5 py-4">
                           <div className="flex justify-end gap-2">
                             {(isLocked || u.failed_login_attempts > 0) && (
                               <button
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => handleUnlock(u)}
-                                className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/20 disabled:opacity-50"
+                                className="btn btn-sm btn-warning"
                               >
                                 Unlock
                               </button>
@@ -277,10 +294,8 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                               type="button"
                               disabled={isSelf || isBusy}
                               onClick={() => handleToggleStatus(u)}
-                              className={`rounded-lg border px-3 py-1 text-xs font-medium disabled:opacity-40 ${
-                                u.is_active
-                                  ? "border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
-                                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                              className={`btn btn-sm ${
+                                u.is_active ? "btn-danger" : "btn-success"
                               }`}
                             >
                               {u.is_active ? "Disable" : "Enable"}
@@ -299,27 +314,55 @@ export default function AdminDashboard({ user, onSessionExpired }) {
         <div className="space-y-5">
           {chainStatus && (
             <section
-              className={`flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center ${
+              className={`flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center ${
                 chainStatus.valid
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-                  : "border-rose-500/50 bg-rose-500/15 text-rose-200"
+                  ? "glass-tint-emerald text-emerald-100"
+                  : "glass-tint-rose text-rose-100"
               }`}
             >
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wider">
-                  {chainStatus.valid ? "Hash Chain Verified Intact" : "Tampering Detected!"}
-                </h3>
-                <p className="mt-1 text-sm">
-                  {chainStatus.message} ({chainStatus.total_entries} total entries)
-                </p>
+              <div className="flex items-start gap-3.5">
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                    chainStatus.valid
+                      ? "border-emerald-400/35 bg-emerald-500/20 text-emerald-300"
+                      : "border-rose-400/35 bg-rose-500/20 text-rose-300"
+                  }`}
+                  aria-hidden="true"
+                >
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold uppercase tracking-wider">
+                    {chainStatus.valid ? "Hash Chain Verified Intact" : "Tampering Detected!"}
+                  </h3>
+                  <p className="mt-1 text-sm opacity-90">
+                    {chainStatus.message} ({chainStatus.total_entries} total entries)
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 disabled={verifying}
                 onClick={handleVerifyChain}
-                className="shrink-0 rounded-xl border border-current/40 bg-slate-950/40 px-4 py-2 text-xs font-semibold hover:bg-slate-950/70 disabled:opacity-50"
+                className="btn btn-ghost btn-sm shrink-0"
               >
-                {verifying ? "Verifying..." : "Re-Verify Chain"}
+                {verifying ? (
+                  <>
+                    <span
+                      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                      aria-hidden="true"
+                    />
+                    <span>Verifying...</span>
+                  </>
+                ) : (
+                  "Re-Verify Chain"
+                )}
               </button>
             </section>
           )}
@@ -329,7 +372,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
               e.preventDefault();
               loadLogs(eventFilter, actorFilter);
             }}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+            className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4"
           >
             <select
               value={eventFilter}
@@ -337,7 +380,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                 setEventFilter(e.target.value);
                 loadLogs(e.target.value, actorFilter);
               }}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="input !h-10 w-auto"
             >
               {EVENT_TYPES.map((t) => (
                 <option key={t || "all"} value={t}>
@@ -350,65 +393,64 @@ export default function AdminDashboard({ user, onSessionExpired }) {
               value={actorFilter}
               onChange={(e) => setActorFilter(e.target.value)}
               placeholder="Filter by username..."
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500"
+              className="input !h-10 flex-1 min-w-[12rem]"
             />
-            <button
-              type="submit"
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
-            >
+            <button type="submit" className="btn btn-primary">
               Filter
             </button>
           </form>
 
-          <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
+          <section className="glass overflow-hidden">
             {loading ? (
-              <p className="p-8 text-center text-sm text-slate-400">Loading audit logs...</p>
+              <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+                <span
+                  className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+                  aria-hidden="true"
+                />
+                <p className="text-sm text-slate-300">Loading audit logs...</p>
+              </div>
             ) : logs.length === 0 ? (
-              <p className="p-8 text-center text-sm text-slate-400">No matching audit entries.</p>
+              <p className="p-10 text-center text-sm text-slate-400">No matching audit entries.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
+                <table className="table-glass text-xs">
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3">#</th>
-                      <th className="px-4 py-3">Timestamp</th>
-                      <th className="px-4 py-3">Event</th>
-                      <th className="px-4 py-3">Actor</th>
-                      <th className="px-4 py-3">IP</th>
-                      <th className="px-4 py-3">Details</th>
-                      <th className="px-4 py-3">Entry Hash</th>
+                      <th className="px-4 py-3.5">#</th>
+                      <th className="px-4 py-3.5">Timestamp</th>
+                      <th className="px-4 py-3.5">Event</th>
+                      <th className="px-4 py-3.5">Actor</th>
+                      <th className="px-4 py-3.5">IP</th>
+                      <th className="px-4 py-3.5">Details</th>
+                      <th className="px-4 py-3.5">Entry Hash</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80">
+                  <tbody>
                     {logs.map((entry) => {
                       const badge =
                         EVENT_BADGE[entry.event_type] ||
-                        "bg-slate-800 text-slate-300 border-slate-700";
+                        "bg-white/10 text-slate-200 border-white/15";
                       return (
-                        <tr key={entry.id} className="hover:bg-slate-800/30">
-                          <td className="px-4 py-3 font-mono text-slate-400">{entry.id}</td>
-                          <td className="px-4 py-3 whitespace-nowrap text-slate-400">
+                        <tr key={entry.id}>
+                          <td className="px-4 py-3.5 font-mono text-slate-400">{entry.id}</td>
+                          <td className="px-4 py-3.5 whitespace-nowrap text-slate-400">
                             {formatDate(entry.timestamp)}
                           </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`rounded-full border px-2 py-0.5 font-semibold ${badge}`}
-                            >
-                              {entry.event_type}
-                            </span>
+                          <td className="px-4 py-3.5">
+                            <span className={`badge ${badge}`}>{entry.event_type}</span>
                           </td>
-                          <td className="px-4 py-3 font-medium text-white">
+                          <td className="px-4 py-3.5 font-medium text-white">
                             {entry.actor_username || "—"}
                           </td>
-                          <td className="px-4 py-3 font-mono text-slate-400">
+                          <td className="px-4 py-3.5 font-mono text-slate-400">
                             {entry.ip_address || "—"}
                           </td>
-                          <td className="px-4 py-3 text-slate-300">{entry.details || "—"}</td>
+                          <td className="px-4 py-3.5 text-slate-300">{entry.details || "—"}</td>
                           <td
-                            className="px-4 py-3 font-mono text-slate-500"
+                            className="px-4 py-3.5 font-mono text-slate-400"
                             title={`prev: ${entry.prev_hash}\nhash: ${entry.entry_hash}`}
                           >
-                            {entry.entry_hash.slice(0, 14)}...
+                            {entry.entry_hash.slice(0, 14)}…
                           </td>
                         </tr>
                       );

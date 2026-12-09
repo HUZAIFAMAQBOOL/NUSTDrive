@@ -123,16 +123,30 @@ export default function FilesDashboard({ user, onSessionExpired }) {
       <ToastBanner notice={notice} onDismiss={() => setNotice(null)} />
 
       {isUser ? (
-        <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="text-lg font-semibold text-white">Upload Encrypted File</h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Encrypted in memory with a random 256-bit AES-GCM key, wrapped with your RSA-2048
-                public key, and signed with RSA-PSS. Max size: 50 MB.
-              </p>
+        <section className="glass card-hover mb-8 p-6">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-4">
+              <div
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/25 to-violet-500/25 border border-indigo-400/30 text-indigo-300"
+                aria-hidden="true"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-white">Upload Encrypted File</h2>
+                <p className="mt-1 text-sm text-slate-300/80">
+                  Encrypted in memory with a random 256-bit AES-GCM key, wrapped with your RSA-2048
+                  public key, and signed with RSA-PSS. Max size: 50 MB.
+                </p>
+              </div>
             </div>
-            <div>
+            <div className="shrink-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -143,43 +157,54 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-indigo-500 disabled:opacity-50"
+                className="btn btn-primary btn-lg"
               >
-                {uploading ? "Encrypting & Uploading..." : "Choose File to Upload"}
+                {uploading ? (
+                  <>
+                    <span
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                      aria-hidden="true"
+                    />
+                    <span>Encrypting...</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16" />
+                    </svg>
+                    <span>Choose File to Upload</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
         </section>
       ) : (
-        <section className="mb-6 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-sm text-cyan-200">
+        <section className="glass-tint-cyan mb-6 rounded-2xl p-4 text-sm text-cyan-100">
           <strong>Viewer Role:</strong> You can view and download files explicitly shared with your
-          account. Uploading, sharing, and deleting files require the <code>User</code> role.
+          account. Uploading, sharing, and deleting files require the <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">User</code> role.
         </section>
       )}
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+        <div className="seg" role="tablist" aria-label="File views">
           {isUser && (
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === "owned"}
               onClick={() => setActiveTab("owned")}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
-                activeTab === "owned"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
+              className="seg-btn"
             >
               My Files ({ownedFiles.length})
             </button>
           )}
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "shared"}
             onClick={() => setActiveTab("shared")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
-              activeTab === "shared"
-                ? "bg-indigo-600 text-white"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
+            className="seg-btn"
           >
             Shared with Me ({sharedFiles.length})
           </button>
@@ -187,65 +212,129 @@ export default function FilesDashboard({ user, onSessionExpired }) {
 
         <button
           type="button"
-          onClick={loadFiles}
+          onClick={() => loadFiles()}
           disabled={loading}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
+          className="btn btn-ghost btn-sm"
         >
-          Refresh
+          <svg
+            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          <span>Refresh</span>
         </button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
+      <section className="glass overflow-hidden">
         {loading ? (
-          <p className="p-8 text-center text-sm text-slate-400">Loading encrypted vault...</p>
+          <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+            <span
+              className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+              aria-hidden="true"
+            />
+            <p className="text-sm text-slate-300">Loading encrypted vault...</p>
+          </div>
         ) : displayedFiles.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate-400">
-            {activeTab === "owned"
-              ? "No files uploaded yet. Upload your first encrypted file above."
-              : "No files have been shared with you yet."}
-          </p>
+          <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-slate-400"
+              aria-hidden="true"
+            >
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3 7.5A2.25 2.25 0 015.25 5.25h4.379a2.25 2.25 0 011.59.659l1.122 1.122a2.25 2.25 0 001.59.659h4.819A2.25 2.25 0 0121 9.94v7.81A2.25 2.25 0 0118.75 20H5.25A2.25 2.25 0 013 17.75V7.5z"
+                />
+              </svg>
+            </div>
+            <p className="text-sm text-slate-300">
+              {activeTab === "owned"
+                ? "No files uploaded yet. Upload your first encrypted file above."
+                : "No files have been shared with you yet."}
+            </p>
+          </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400">
+            <table className="table-glass text-sm">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3">File Name</th>
-                  {activeTab === "shared" && <th className="px-5 py-3">Shared By</th>}
-                  <th className="px-5 py-3">Size</th>
-                  <th className="px-5 py-3">SHA-256 Digest</th>
-                  <th className="px-5 py-3">{activeTab === "owned" ? "Uploaded" : "Shared"}</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">File Name</th>
+                  {activeTab === "shared" && <th className="px-5 py-3.5">Shared By</th>}
+                  <th className="px-5 py-3.5">Size</th>
+                  <th className="px-5 py-3.5">SHA-256 Digest</th>
+                  <th className="px-5 py-3.5">{activeTab === "owned" ? "Uploaded" : "Shared"}</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody>
                 {displayedFiles.map((file) => {
                   const isBusy = busyFileId === file.id;
                   return (
-                    <tr key={file.id} className="hover:bg-slate-800/30">
-                      <td className="px-5 py-3.5 font-medium text-white">
-                        {file.original_filename}
+                    <tr key={file.id}>
+                      <td className="px-5 py-4 font-medium text-white">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-300"
+                            aria-hidden="true"
+                          >
+                            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
+                              />
+                            </svg>
+                          </span>
+                          <span className="truncate max-w-[16rem] sm:max-w-xs" title={file.original_filename}>
+                            {file.original_filename}
+                          </span>
+                        </div>
                       </td>
                       {activeTab === "shared" && (
-                        <td className="px-5 py-3.5 text-slate-300">
+                        <td className="px-5 py-4 text-slate-300">
                           {file.shared_by_username || file.owner_username}
                         </td>
                       )}
-                      <td className="px-5 py-3.5 text-slate-300">{formatBytes(file.size_bytes)}</td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-slate-400" title={file.plaintext_sha256}>
-                        {file.plaintext_sha256.slice(0, 16)}...
+                      <td className="px-5 py-4 whitespace-nowrap text-slate-300">
+                        {formatBytes(file.size_bytes)}
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-400">
+                      <td className="px-5 py-4" title={file.plaintext_sha256}>
+                        <span className="badge border-white/12 bg-white/5 font-mono text-[11px] font-medium normal-case tracking-normal text-slate-300">
+                          {file.plaintext_sha256.slice(0, 14)}…
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-400">
                         {formatDate(activeTab === "owned" ? file.created_at : file.shared_at)}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleDownload(file)}
-                            className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
+                            className="btn btn-sm btn-success"
                           >
-                            {isBusy ? "Working..." : "Download"}
+                            {isBusy ? (
+                              <>
+                                <span
+                                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-emerald-300/30 border-t-emerald-200"
+                                  aria-hidden="true"
+                                />
+                                <span>Working</span>
+                              </>
+                            ) : (
+                              "Download"
+                            )}
                           </button>
                           {activeTab === "owned" && (
                             <>
@@ -253,7 +342,7 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => setShareTarget(file)}
-                                className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20 disabled:opacity-50"
+                                className="btn btn-sm btn-info"
                               >
                                 Share
                               </button>
@@ -261,7 +350,7 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => handleDelete(file)}
-                                className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                                className="btn btn-sm btn-danger"
                               >
                                 Delete
                               </button>
