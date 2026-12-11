@@ -56,7 +56,7 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
       setRecipientInput("");
       setNotice({
         type: "success",
-        message: `Shared with ${added.username} (AES key re-wrapped with their RSA-2048 public key).`,
+        message: `Shared with ${added.username}.`,
       });
       await loadData();
     } catch (err) {
@@ -77,7 +77,7 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
       await filesApi.revokeShare(file.id, recipient.user_id);
       setNotice({
         type: "info",
-        message: `Revoked access for ${recipient.username} (wrapped AES key deleted).`,
+        message: `Removed access for ${recipient.username}.`,
       });
       await loadData();
     } catch (err) {
@@ -99,15 +99,15 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div className="glass-strong animate-modal w-full max-w-lg rounded-3xl p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 id="share-modal-title" className="text-lg font-semibold text-white">
-              Share Encrypted File
+            <h2 id="share-modal-title" className="text-lg font-semibold text-main">
+              Share File
             </h2>
-            <p className="mt-0.5 truncate text-sm text-slate-400" title={file.original_filename}>
+            <p className="mt-0.5 truncate text-sm text-muted" title={file.original_filename}>
               {file.original_filename}
             </p>
           </div>
@@ -135,8 +135,8 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
         </div>
 
         <form onSubmit={handleShare} className="mt-2 space-y-3">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Grant access to a User or Viewer
+          <label className="block text-xs font-semibold uppercase tracking-wider text-sub">
+            Share with a user
           </label>
           <div className="flex items-center gap-2.5">
             {availableUsers.length > 0 ? (
@@ -169,37 +169,47 @@ export default function ShareModal({ file, onClose, onSessionExpired }) {
               Share
             </button>
           </div>
-          <p className="text-xs leading-relaxed text-slate-400">
-            Your session unwraps the file&apos;s AES-256 key and re-wraps it with the recipient&apos;s
-            RSA-2048 public key. Admin accounts cannot receive file keys.
+          <p className="text-xs leading-relaxed text-muted">
+            Select a user to grant them access to download this file.
           </p>
         </form>
 
         <div className="mt-6">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Active Recipients ({shares.length})
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Shared With ({shares.length})
           </h3>
           {loading ? (
-            <p className="mt-3 text-sm text-slate-400">Loading recipients...</p>
+            <p className="mt-3 text-sm text-muted">Loading recipients...</p>
           ) : shares.length === 0 ? (
-            <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-slate-400">
+            <p
+              className="mt-3 rounded-2xl border px-4 py-3.5 text-sm text-muted"
+              style={{
+                backgroundColor: "var(--surface-subtle)",
+                borderColor: "var(--glass-border)",
+              }}
+            >
               Not shared with anyone yet.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-white/8 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+            <ul
+              className="mt-3 overflow-hidden rounded-2xl border"
+              style={{
+                backgroundColor: "var(--surface-subtle)",
+                borderColor: "var(--glass-border)",
+              }}
+            >
               {shares.map((s) => (
                 <li
                   key={s.user_id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/[0.04]"
+                  className="flex items-center justify-between gap-3 px-4 py-3 border-b last:border-b-0"
+                  style={{ borderColor: "var(--divider)" }}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium text-white">{s.username}</span>
-                      <span className="badge border-white/15 bg-white/8 text-slate-200">
-                        {s.role}
-                      </span>
+                      <span className="truncate text-sm font-medium text-main">{s.username}</span>
+                      <span className="badge badge-neutral">{s.role}</span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-400">Shared {formatDate(s.shared_at)}</p>
+                    <p className="mt-0.5 text-xs text-muted">Shared {formatDate(s.shared_at)}</p>
                   </div>
                   <button
                     type="button"

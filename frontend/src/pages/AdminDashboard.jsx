@@ -19,15 +19,15 @@ const EVENT_TYPES = [
 ];
 
 const EVENT_BADGE = {
-  integrity_failure: "bg-rose-500/20 text-rose-200 border-rose-500/40",
-  failed_login: "bg-amber-500/20 text-amber-200 border-amber-500/40",
-  revoke: "bg-amber-500/20 text-amber-200 border-amber-500/40",
-  delete: "bg-rose-500/15 text-rose-200 border-rose-500/35",
-  admin_action: "bg-purple-500/20 text-purple-200 border-purple-500/40",
-  login: "bg-emerald-500/15 text-emerald-200 border-emerald-500/35",
-  upload: "bg-indigo-500/15 text-indigo-200 border-indigo-500/35",
-  download: "bg-cyan-500/15 text-cyan-200 border-cyan-500/35",
-  share: "bg-sky-500/15 text-sky-200 border-sky-500/35",
+  integrity_failure: "badge-danger",
+  failed_login: "badge-warning",
+  revoke: "badge-warning",
+  delete: "badge-danger",
+  admin_action: "badge-accent",
+  login: "badge-success",
+  upload: "badge-accent",
+  download: "badge-neutral",
+  share: "badge-accent",
 };
 
 export default function AdminDashboard({ user, onSessionExpired }) {
@@ -115,7 +115,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
         type: "info",
         message: updated.is_active
           ? `Enabled account '${updated.username}'.`
-          : `Disabled account '${updated.username}' and evicted active sessions.`,
+          : `Disabled account '${updated.username}'.`,
       });
     } catch (err) {
       handleAuthErr(err);
@@ -153,9 +153,9 @@ export default function AdminDashboard({ user, onSessionExpired }) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <section className="glass-tint-amber mb-6 rounded-2xl p-4 text-sm text-amber-100">
-        <strong>Admin Least-Privilege Boundary:</strong> Admins manage user roles, lockouts, and
-        hash-chained audit logs. Admins cannot upload, receive, or decrypt user file contents.
+      <section className="glass-tint-amber mb-6 rounded-2xl p-4 text-sm">
+        <strong>Admin Panel:</strong> Manage user roles, account status, and activity logs. User
+        files remain private.
       </section>
 
       <ToastBanner notice={notice} onDismiss={() => setNotice(null)} />
@@ -169,7 +169,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
             onClick={() => setActiveTab("users")}
             className="seg-btn"
           >
-            User Management
+            Users
           </button>
           <button
             type="button"
@@ -178,7 +178,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
             onClick={() => setActiveTab("audit")}
             className="seg-btn"
           >
-            Hash-Chained Audit Log
+            Activity Log
           </button>
         </div>
 
@@ -211,10 +211,14 @@ export default function AdminDashboard({ user, onSessionExpired }) {
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
               <span
-                className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+                className="h-6 w-6 animate-spin rounded-full border-2"
+                style={{
+                  borderColor: "var(--accent-soft)",
+                  borderTopColor: "var(--accent)",
+                }}
                 aria-hidden="true"
               />
-              <p className="text-sm text-slate-300">Loading users...</p>
+              <p className="text-sm text-sub">Loading users...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -224,7 +228,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                     <th className="px-5 py-3.5">User</th>
                     <th className="px-5 py-3.5">Role</th>
                     <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Lockout / Fails</th>
+                    <th className="px-5 py-3.5">Login Activity</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -238,13 +242,13 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                     return (
                       <tr key={u.id}>
                         <td className="px-5 py-4">
-                          <div className="font-medium text-white">
+                          <div className="font-medium text-main">
                             {u.username}{" "}
                             {isSelf && (
-                              <span className="ml-1 text-xs font-normal text-slate-400">(you)</span>
+                              <span className="ml-1 text-xs font-normal text-muted">(you)</span>
                             )}
                           </div>
-                          <div className="text-xs text-slate-400">{u.email}</div>
+                          <div className="text-xs text-muted">{u.email}</div>
                         </td>
                         <td className="px-5 py-4">
                           <select
@@ -261,17 +265,15 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                         <td className="px-5 py-4">
                           <span
                             className={`badge ${
-                              u.is_active
-                                ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-200"
-                                : "border-rose-500/35 bg-rose-500/15 text-rose-200"
+                              u.is_active ? "badge-success" : "badge-danger"
                             }`}
                           >
                             {u.is_active ? "Active" : "Disabled"}
                           </span>
                         </td>
-                        <td className="px-5 py-4 text-xs text-slate-300">
+                        <td className="px-5 py-4 text-xs text-sub">
                           {isLocked ? (
-                            <span className="font-medium text-rose-300">
+                            <span className="font-medium" style={{ color: "var(--danger-text)" }}>
                               Locked until {formatDate(u.locked_until)}
                             </span>
                           ) : (
@@ -315,18 +317,12 @@ export default function AdminDashboard({ user, onSessionExpired }) {
           {chainStatus && (
             <section
               className={`flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center ${
-                chainStatus.valid
-                  ? "glass-tint-emerald text-emerald-100"
-                  : "glass-tint-rose text-rose-100"
+                chainStatus.valid ? "glass-tint-emerald" : "glass-tint-rose"
               }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
-                    chainStatus.valid
-                      ? "border-emerald-400/35 bg-emerald-500/20 text-emerald-300"
-                      : "border-rose-400/35 bg-rose-500/20 text-rose-300"
-                  }`}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-current/25 bg-current/10"
                   aria-hidden="true"
                 >
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
@@ -339,7 +335,7 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-wider">
-                    {chainStatus.valid ? "Hash Chain Verified Intact" : "Tampering Detected!"}
+                    {chainStatus.valid ? "Log Integrity Verified" : "Tampering Detected!"}
                   </h3>
                   <p className="mt-1 text-sm opacity-90">
                     {chainStatus.message} ({chainStatus.total_entries} total entries)
@@ -355,13 +351,13 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                 {verifying ? (
                   <>
                     <span
-                      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current"
                       aria-hidden="true"
                     />
                     <span>Verifying...</span>
                   </>
                 ) : (
-                  "Re-Verify Chain"
+                  "Re-Verify"
                 )}
               </button>
             </section>
@@ -404,13 +400,17 @@ export default function AdminDashboard({ user, onSessionExpired }) {
             {loading ? (
               <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
                 <span
-                  className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+                  className="h-6 w-6 animate-spin rounded-full border-2"
+                  style={{
+                    borderColor: "var(--accent-soft)",
+                    borderTopColor: "var(--accent)",
+                  }}
                   aria-hidden="true"
                 />
-                <p className="text-sm text-slate-300">Loading audit logs...</p>
+                <p className="text-sm text-sub">Loading activity logs...</p>
               </div>
             ) : logs.length === 0 ? (
-              <p className="p-10 text-center text-sm text-slate-400">No matching audit entries.</p>
+              <p className="p-10 text-center text-sm text-muted">No matching entries.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="table-glass text-xs">
@@ -419,39 +419,30 @@ export default function AdminDashboard({ user, onSessionExpired }) {
                       <th className="px-4 py-3.5">#</th>
                       <th className="px-4 py-3.5">Timestamp</th>
                       <th className="px-4 py-3.5">Event</th>
-                      <th className="px-4 py-3.5">Actor</th>
+                      <th className="px-4 py-3.5">User</th>
                       <th className="px-4 py-3.5">IP</th>
                       <th className="px-4 py-3.5">Details</th>
-                      <th className="px-4 py-3.5">Entry Hash</th>
                     </tr>
                   </thead>
                   <tbody>
                     {logs.map((entry) => {
-                      const badge =
-                        EVENT_BADGE[entry.event_type] ||
-                        "bg-white/10 text-slate-200 border-white/15";
+                      const badge = EVENT_BADGE[entry.event_type] || "badge-neutral";
                       return (
                         <tr key={entry.id}>
-                          <td className="px-4 py-3.5 font-mono text-slate-400">{entry.id}</td>
-                          <td className="px-4 py-3.5 whitespace-nowrap text-slate-400">
+                          <td className="px-4 py-3.5 font-mono text-muted">{entry.id}</td>
+                          <td className="px-4 py-3.5 whitespace-nowrap text-muted">
                             {formatDate(entry.timestamp)}
                           </td>
                           <td className="px-4 py-3.5">
                             <span className={`badge ${badge}`}>{entry.event_type}</span>
                           </td>
-                          <td className="px-4 py-3.5 font-medium text-white">
+                          <td className="px-4 py-3.5 font-medium text-main">
                             {entry.actor_username || "—"}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-slate-400">
+                          <td className="px-4 py-3.5 font-mono text-muted">
                             {entry.ip_address || "—"}
                           </td>
-                          <td className="px-4 py-3.5 text-slate-300">{entry.details || "—"}</td>
-                          <td
-                            className="px-4 py-3.5 font-mono text-slate-400"
-                            title={`prev: ${entry.prev_hash}\nhash: ${entry.entry_hash}`}
-                          >
-                            {entry.entry_hash.slice(0, 14)}…
-                          </td>
+                          <td className="px-4 py-3.5 text-sub">{entry.details || "—"}</td>
                         </tr>
                       );
                     })}

@@ -1,9 +1,16 @@
 import { useState } from "react";
 import { authApi } from "../api/client";
 import Logo from "../components/Logo";
+import ThemeToggle from "../components/ThemeToggle";
 import ToastBanner from "../components/ToastBanner";
 
-export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialNotice }) {
+export default function AuthPage({
+  theme,
+  onToggleTheme,
+  onAuthSuccess,
+  initialNotice,
+  onClearInitialNotice,
+}) {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -35,8 +42,7 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
         setConfirmPassword("");
         setNotice({
           type: "success",
-          message:
-            "Account created with an RSA-2048 key pair (private key encrypted with scrypt). You can now log in.",
+          message: "Account created successfully. You can now sign in.",
         });
       } catch (err) {
         setNotice({ type: "error", message: err.message });
@@ -58,18 +64,19 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-12">
+    <main className="relative min-h-screen flex items-center justify-center px-4 py-12">
+      <div className="fixed top-4 right-4 z-20">
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+      </div>
+
       <div className="w-full max-w-md animate-in">
         <div className="mb-7 flex flex-col items-center text-center">
           <Logo size="lg" showText={false} />
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">
-            Welcome to{" "}
-            <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent">
-              NUSTDrive
-            </span>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-main">
+            Welcome to <span style={{ color: "var(--accent)" }}>NUSTDrive</span>
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
-            Encrypted file vault with RBAC and tamper-evident audit logging
+          <p className="mt-1.5 text-sm text-sub">
+            Simple, private cloud storage for your files.
           </p>
         </div>
 
@@ -99,7 +106,7 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-sub">
                 {mode === "login" ? "Username or Email" : "Username"}
               </label>
               <input
@@ -108,14 +115,14 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder={mode === "login" ? "alice or alice@local.test" : "alice (3-32 chars)"}
+                placeholder={mode === "login" ? "alice or alice@nust.edu.pk" : "alice (3-32 chars)"}
                 className="input w-full"
               />
             </div>
 
             {mode === "register" && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-sub">
                   Email
                 </label>
                 <input
@@ -124,14 +131,14 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alice@local.test"
+                  placeholder="alice@nust.edu.pk"
                   className="input w-full"
                 />
               </div>
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-sub">
                 Password
               </label>
               <input
@@ -147,7 +154,7 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
 
             {mode === "register" && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-sub">
                   Confirm Password
                 </label>
                 <input
@@ -163,10 +170,8 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
             )}
 
             {mode === "register" && (
-              <p className="glass-tint-amber rounded-xl px-3.5 py-2.5 text-xs leading-relaxed text-amber-100">
-                Your RSA-2048 private key is encrypted using your password (scrypt). There is{" "}
-                <strong>no password recovery</strong> in this MVP—forgetting your password makes your
-                encrypted files unrecoverable.
+              <p className="glass-tint-amber rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
+                Please remember your password — password recovery is not available.
               </p>
             )}
 
@@ -184,19 +189,15 @@ export default function AuthPage({ onAuthSuccess, initialNotice, onClearInitialN
               <span>
                 {busy
                   ? mode === "login"
-                    ? "Unlocking Vault..."
-                    : "Generating RSA-2048 Keys..."
+                    ? "Signing in..."
+                    : "Creating account..."
                   : mode === "login"
-                  ? "Sign In & Unlock Session"
-                  : "Create Secure Account"}
+                  ? "Sign In"
+                  : "Create Account"}
               </span>
             </button>
           </form>
         </section>
-
-        <p className="mt-6 text-center text-xs text-slate-400/80">
-          AES-256-GCM • RSA-2048 OAEP/PSS • Argon2id • scrypt • Hash-Chained Audit Log
-        </p>
       </div>
     </main>
   );

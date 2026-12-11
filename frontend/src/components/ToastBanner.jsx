@@ -1,7 +1,6 @@
 const VARIANT_CONFIG = {
   success: {
-    container: "glass-tint-emerald text-emerald-100",
-    iconColor: "text-emerald-300",
+    container: "glass-tint-emerald",
     icon: (
       <path
         strokeLinecap="round"
@@ -11,8 +10,7 @@ const VARIANT_CONFIG = {
     ),
   },
   error: {
-    container: "glass-tint-rose text-rose-100",
-    iconColor: "text-rose-300",
+    container: "glass-tint-rose",
     icon: (
       <path
         strokeLinecap="round"
@@ -22,8 +20,7 @@ const VARIANT_CONFIG = {
     ),
   },
   info: {
-    container: "glass-tint-cyan text-cyan-100",
-    iconColor: "text-cyan-300",
+    container: "glass-tint-info",
     icon: (
       <path
         strokeLinecap="round"
@@ -45,7 +42,7 @@ export default function ToastBanner({ notice, onDismiss }) {
     >
       <div className="flex items-start gap-2.5 min-w-0">
         <svg
-          className={`mt-0.5 h-5 w-5 shrink-0 ${config.iconColor}`}
+          className="mt-0.5 h-5 w-5 shrink-0"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.9"

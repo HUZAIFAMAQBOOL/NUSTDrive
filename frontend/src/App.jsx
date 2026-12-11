@@ -6,11 +6,37 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AuthPage from "./pages/AuthPage";
 import FilesDashboard from "./pages/FilesDashboard";
 
+function getInitialTheme() {
+  if (typeof window === "undefined") return "light";
+  try {
+    const saved = localStorage.getItem("nustdrive_theme");
+    return saved === "dark" || saved === "light" ? saved : "light";
+  } catch {
+    return "light";
+  }
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [authNotice, setAuthNotice] = useState(null);
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("nustdrive_theme", theme);
+    } catch {
+      // ignore storage restrictions
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#16120f" : "#f5efe6");
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   useEffect(() => {
     authApi
@@ -26,7 +52,7 @@ export default function App() {
       await authApi.logout();
       setAuthNotice({
         type: "info",
-        message: "Signed out. Your unlocked RSA private key has been evicted from server memory.",
+        message: "You have been signed out.",
       });
     } catch {
       setAuthNotice({ type: "info", message: "Session closed." });
@@ -40,7 +66,7 @@ export default function App() {
     setUser(null);
     setAuthNotice({
       type: "error",
-      message: "Your session expired or was locked. Please sign in again.",
+      message: "Your session expired. Please sign in again.",
     });
   };
 
@@ -49,12 +75,16 @@ export default function App() {
       <main className="min-h-screen flex items-center justify-center px-4">
         <div className="glass animate-in flex flex-col items-center gap-4 px-8 py-7 text-center">
           <Logo size="sm" />
-          <div className="flex items-center gap-2.5 text-sm text-slate-300">
+          <div className="flex items-center gap-2.5 text-sm text-sub">
             <span
-              className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+              className="h-4 w-4 animate-spin rounded-full border-2"
+              style={{
+                borderColor: "var(--accent-soft)",
+                borderTopColor: "var(--accent)",
+              }}
               aria-hidden="true"
             />
-            <span>Checking secure session...</span>
+            <span>Loading NUSTDrive...</span>
           </div>
         </div>
       </main>
@@ -64,6 +94,8 @@ export default function App() {
   if (!user) {
     return (
       <AuthPage
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onAuthSuccess={(profile) => {
           setAuthNotice(null);
           setUser(profile);
@@ -75,8 +107,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen text-slate-100">
-      <Navbar user={user} onLogout={handleLogout} loggingOut={loggingOut} />
+    <div className="min-h-screen text-main">
+      <Navbar
+        user={user}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
+        loggingOut={loggingOut}
+      />
       <div className="animate-in">
         {user.role === "admin" ? (
           <AdminDashboard user={user} onSessionExpired={handleSessionExpired} />

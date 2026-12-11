@@ -58,7 +58,7 @@ export default function FilesDashboard({ user, onSessionExpired }) {
       const created = await filesApi.upload(file);
       setNotice({
         type: "success",
-        message: `Encrypted and uploaded '${created.original_filename}' (AES-256-GCM + RSA-PSS signed, SHA-256: ${created.plaintext_sha256.slice(0, 12)}...).`,
+        message: `Uploaded '${created.original_filename}'.`,
       });
       setActiveTab("owned");
       await loadFiles();
@@ -77,12 +77,10 @@ export default function FilesDashboard({ user, onSessionExpired }) {
     setBusyFileId(file.id);
     setNotice(null);
     try {
-      const { sha256, sigVerified } = await filesApi.downloadFile(file.id, file.original_filename);
+      await filesApi.downloadFile(file.id, file.original_filename);
       setNotice({
         type: "success",
-        message: `Decrypted '${file.original_filename}' — integrity & RSA-PSS signature verified (${
-          sigVerified ? "VALID" : "UNVERIFIED"
-        }, SHA-256: ${(sha256 || file.plaintext_sha256).slice(0, 12)}...).`,
+        message: `Downloaded '${file.original_filename}'.`,
       });
     } catch (err) {
       if (err.status === 401) {
@@ -103,7 +101,7 @@ export default function FilesDashboard({ user, onSessionExpired }) {
     setNotice(null);
     try {
       await filesApi.deleteFile(file.id);
-      setNotice({ type: "info", message: `Deleted '${file.original_filename}' and removed encrypted blob.` });
+      setNotice({ type: "info", message: `Deleted '${file.original_filename}'.` });
       await loadFiles();
     } catch (err) {
       if (err.status === 401) {
@@ -127,7 +125,12 @@ export default function FilesDashboard({ user, onSessionExpired }) {
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div className="flex items-start gap-4">
               <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/25 to-violet-500/25 border border-indigo-400/30 text-indigo-300"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border"
+                style={{
+                  backgroundColor: "var(--accent-soft)",
+                  borderColor: "var(--accent-border)",
+                  color: "var(--accent)",
+                }}
                 aria-hidden="true"
               >
                 <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
@@ -139,10 +142,9 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                 </svg>
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-white">Upload Encrypted File</h2>
-                <p className="mt-1 text-sm text-slate-300/80">
-                  Encrypted in memory with a random 256-bit AES-GCM key, wrapped with your RSA-2048
-                  public key, and signed with RSA-PSS. Max size: 50 MB.
+                <h2 className="text-lg font-semibold text-main">Upload File</h2>
+                <p className="mt-1 text-sm text-sub">
+                  Upload files up to 50 MB to store and share privately.
                 </p>
               </div>
             </div>
@@ -165,14 +167,14 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                       className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
                       aria-hidden="true"
                     />
-                    <span>Encrypting...</span>
+                    <span>Uploading...</span>
                   </>
                 ) : (
                   <>
                     <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16" />
                     </svg>
-                    <span>Choose File to Upload</span>
+                    <span>Choose File</span>
                   </>
                 )}
               </button>
@@ -180,9 +182,8 @@ export default function FilesDashboard({ user, onSessionExpired }) {
           </div>
         </section>
       ) : (
-        <section className="glass-tint-cyan mb-6 rounded-2xl p-4 text-sm text-cyan-100">
-          <strong>Viewer Role:</strong> You can view and download files explicitly shared with your
-          account. Uploading, sharing, and deleting files require the <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">User</code> role.
+        <section className="glass-tint-info mb-6 rounded-2xl p-4 text-sm">
+          <strong>Viewer Account:</strong> You can view and download files shared with you.
         </section>
       )}
 
@@ -238,15 +239,23 @@ export default function FilesDashboard({ user, onSessionExpired }) {
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
             <span
-              className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400"
+              className="h-6 w-6 animate-spin rounded-full border-2"
+              style={{
+                borderColor: "var(--accent-soft)",
+                borderTopColor: "var(--accent)",
+              }}
               aria-hidden="true"
             />
-            <p className="text-sm text-slate-300">Loading encrypted vault...</p>
+            <p className="text-sm text-sub">Loading your files...</p>
           </div>
         ) : displayedFiles.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
             <div
-              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-slate-400"
+              className="flex h-12 w-12 items-center justify-center rounded-2xl border text-muted"
+              style={{
+                backgroundColor: "var(--surface-subtle)",
+                borderColor: "var(--glass-border)",
+              }}
               aria-hidden="true"
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -257,9 +266,9 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                 />
               </svg>
             </div>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-sub">
               {activeTab === "owned"
-                ? "No files uploaded yet. Upload your first encrypted file above."
+                ? "No files uploaded yet. Upload your first file above."
                 : "No files have been shared with you yet."}
             </p>
           </div>
@@ -271,7 +280,6 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                   <th className="px-5 py-3.5">File Name</th>
                   {activeTab === "shared" && <th className="px-5 py-3.5">Shared By</th>}
                   <th className="px-5 py-3.5">Size</th>
-                  <th className="px-5 py-3.5">SHA-256 Digest</th>
                   <th className="px-5 py-3.5">{activeTab === "owned" ? "Uploaded" : "Shared"}</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
@@ -281,10 +289,15 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                   const isBusy = busyFileId === file.id;
                   return (
                     <tr key={file.id}>
-                      <td className="px-5 py-4 font-medium text-white">
+                      <td className="px-5 py-4 font-medium text-main">
                         <div className="flex items-center gap-3">
                           <span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-300"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                            style={{
+                              backgroundColor: "var(--accent-soft)",
+                              borderColor: "var(--accent-border)",
+                              color: "var(--accent)",
+                            }}
                             aria-hidden="true"
                           >
                             <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -295,25 +308,20 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                               />
                             </svg>
                           </span>
-                          <span className="truncate max-w-[16rem] sm:max-w-xs" title={file.original_filename}>
+                          <span className="truncate max-w-[16rem] sm:max-w-sm" title={file.original_filename}>
                             {file.original_filename}
                           </span>
                         </div>
                       </td>
                       {activeTab === "shared" && (
-                        <td className="px-5 py-4 text-slate-300">
+                        <td className="px-5 py-4 text-sub">
                           {file.shared_by_username || file.owner_username}
                         </td>
                       )}
-                      <td className="px-5 py-4 whitespace-nowrap text-slate-300">
+                      <td className="px-5 py-4 whitespace-nowrap text-sub">
                         {formatBytes(file.size_bytes)}
                       </td>
-                      <td className="px-5 py-4" title={file.plaintext_sha256}>
-                        <span className="badge border-white/12 bg-white/5 font-mono text-[11px] font-medium normal-case tracking-normal text-slate-300">
-                          {file.plaintext_sha256.slice(0, 14)}…
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 whitespace-nowrap text-xs text-slate-400">
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-muted">
                         {formatDate(activeTab === "owned" ? file.created_at : file.shared_at)}
                       </td>
                       <td className="px-5 py-4">
@@ -327,7 +335,7 @@ export default function FilesDashboard({ user, onSessionExpired }) {
                             {isBusy ? (
                               <>
                                 <span
-                                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-emerald-300/30 border-t-emerald-200"
+                                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current"
                                   aria-hidden="true"
                                 />
                                 <span>Working</span>
